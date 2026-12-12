@@ -25,9 +25,7 @@ public final class FlatfileStorage implements Storage {
 
     private ConfigurationSection section(UUID uuid) {
         ConfigurationSection root = yaml.getConfigurationSection("players");
-        if (root == null) {
-            root = yaml.createSection("players");
-        }
+        if (root == null) root = yaml.createSection("players");
         String key = uuid.toString();
         ConfigurationSection sec = root.getConfigurationSection(key);
         return sec != null ? sec : root.createSection(key);
@@ -64,7 +62,7 @@ public final class FlatfileStorage implements Storage {
     }
 
     @Override
-    public PlayerData load(UUID uuid, String name) {
+    public synchronized PlayerData load(UUID uuid, String name) {
         ConfigurationSection sec = section(uuid);
         PlayerData data = read(sec);
         data.name = name;
@@ -73,11 +71,9 @@ public final class FlatfileStorage implements Storage {
     }
 
     @Override
-    public PlayerData loadByName(String name) {
+    public synchronized PlayerData loadByName(String name) {
         ConfigurationSection players = yaml.getConfigurationSection("players");
-        if (players == null) {
-            return null;
-        }
+        if (players == null) return null;
         for (String key : players.getKeys(false)) {
             if (name.equalsIgnoreCase(players.getString(key + ".name"))) {
                 return read(players.getConfigurationSection(key));
@@ -87,12 +83,29 @@ public final class FlatfileStorage implements Storage {
     }
 
     @Override
-    public void save(PlayerData data) {
+    public synchronized void save(PlayerData data) {
         write(data, section(data.uuid));
     }
 
     @Override
-    public void close() {
+    public synchronized CosmeticPurchase purchaseCosmetic(UUID uuid, String name, String cosmeticId, long price) {
+        ConfigurationSection sec = section(uuid);
+        PlayerData data = read(sec);
+        data.name = name;
+        if (data.owns(cosmeticId)) {
+            return new CosmeticPurchase(CosmeticPurchase.Status.ALREADY_OWNED, data);
+        }
+        if (data.coins < price) {
+            return new CosmeticPurchase(CosmeticPurchase.Status.INSUFFICIENT_FUNDS, data);
+        }
+        data.coins -= price;
+        data.cosmetics.add(cosmeticId);
+        write(data, sec);
+        return new CosmeticPurchase(CosmeticPurchase.Status.PURCHASED, data);
+    }
+
+    @Override
+    public synchronized void close() {
         flush();
     }
 }

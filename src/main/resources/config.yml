@@ -13,36 +13,66 @@ storage:
 
 rewards:
   playtime:
-    # Pay this amount every interval while online
     interval-minutes: 10
     amount: 5
   streak:
-    # Reward for logging in on consecutive days
     base: 10
     per-day: 5
     max: 50
   event:
-    # Default payout for /upcoins event <player>
     amount: 50
 
+# All cosmetics are permanent purchases. Players can toggle owned effects for free.
+# Prices are based on visual complexity and how rare the effect should feel.
 cosmetics:
   fire-trail:
     price: 100
   wings:
     price: 250
+  frost-trail:
+    price: 350
+  heart-aura:
+    price: 450
+  fairy-dust:
+    price: 550
+  floating-fire:
+    price: 700
+  music-notes:
+    price: 750
+  cherry-blossom:
+    price: 850
+  emerald-aura:
+    price: 1000
+  portal-trail:
+    price: 1200
+  ender-aura:
+    price: 1400
+  soul-orbit:
+    price: 1600
+  halo:
+    price: 1900
+  totem-aura:
+    price: 2200
+  lightning-aura:
+    price: 2600
+  dragon-aura:
+    price: 3200
+  flame-wings:
+    price: 3800
+  angel-wings:
+    price: 4500
+  demon-wings:
+    price: 5500
+  cosmic-wings:
+    price: 7500
 
 perks:
   tag:
-    # [COIN COLLECTER] is granted through the LuckPerms group below,
-    # which TAB and LPC pick up as their prefix source.
     enabled: true
     group: coin-collector
     prefix: "&8[&6COIN COLLECTER&8]"
-    # Only players ABOVE this amount get the tag
     minimum: 15
   extra-homes:
-    # FoxHomes reads limits from foxhomes.maxhomes.<number>;
-    # on Essentials servers change it to essentials.sethome.multiple.upcoins
     enabled: true
     minimum: 25
     permission: "foxhomes.maxhomes.10"

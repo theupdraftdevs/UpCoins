@@ -1,76 +1,99 @@
 # UpCoins
 
-Server-wide currency for the UpDraft network. Players earn **UpCoins** by playing, keeping up a
-login streak and winning events, then spend them on cosmetics and perks.
+Server-wide currency and cosmetic collection for the Updraft network. Players earn **UpCoins** by
+playing, keeping login streaks and winning events, then spend them on permanent visual effects.
 
-Works on **Paper / Purpur** (put the matching jar in every backend server's `plugins` folder) and
-keeps every server in sync through one shared **MySQL** database, so it plays nicely behind
-BungeeCord / Velocity without any proxy-side install.
+Works on **Paper / Purpur** (install the matching jar on every backend) and shares player data
+through one MySQL database. No proxy-side installation is required.
 
 ## Builds
 
-| Jar                  | For                        |
-|----------------------|----------------------------|
-| `UpCoins-1.21.11.jar`| Minecraft 1.21.11 (Java 21)|
+| Jar | For |
+|---|---|
+| `UpCoins-1.21.11.jar` | Minecraft 1.21.11 (Java 21) |
 | `UpCoins-1.21.4.jar` | Minecraft 1.21.4 (Java 21) |
-| `UpCoins-26.3.jar`   | Minecraft 26.3 (Java 25)   |
+| `UpCoins-26.3.jar` | Minecraft 26.3 (Java 25) |
 
-```
+```sh
 mvn clean package -P1.21.11
 mvn package -P1.21.4
 mvn package -P26.3
 ```
 
-Both jars land in `target/`. The only difference is the API version they are compiled against,
-the config and commands are identical.
+## Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/upcoins` | `upcoins.balance` | Show your balance |
+| `/upcoins balance <player>` | `upcoins.balance.others` | Check a player's balance |
+| `/upcoins give <player> <amount>` | `upcoins.give` | Add coins |
+| `/upcoins set <player> <amount>` | `upcoins.set` | Set a balance |
+| `/upcoins take <player> <amount>` | `upcoins.take` | Remove coins |
+| `/upcoins event <player> [amount]` | `upcoins.event` | Pay an event winner |
+| `/upcoins reload` | `upcoins.reload` | Reload configuration |
+| `/cosmetics` | everyone | Browse owned and purchasable effects |
+| `/cosmetics <name>` | everyone | Buy or toggle an effect |
+
+Aliases: `/uc`, `/coins` for UpCoins and `/cosmetic` for cosmetics.
+
+## Cosmetic collection
+
+Every purchase is permanent. Once an effect is owned, toggling it on or off is free.
+Effects are made from particles, so no resource pack is required.
+
+| Cosmetic | Default price | Effect |
+|---|---:|---|
+| Fire Trail | 100 | Flames and smoke while moving |
+| Starlight Wings | 250 | Sparkling particle wings |
+| Frost Trail | 350 | Snowflake trail |
+| Heart Aura | 450 | Hearts orbit the player |
+| Fairy Dust | 550 | Magical sparkling orbit |
+| Floating Flame | 700 | A little animated flame floats beside you |
+| Melody | 750 | Musical notes orbit you |
+| Cherry Blossom | 850 | Cherry petals and sparkles |
+| Emerald Aura | 1,000 | Green villager-magic orbit |
+| Rift Trail | 1,200 | Ender portal trail |
+| Ender Aura | 1,400 | Purple portal particles orbit you |
+| Soul Orbit | 1,600 | Soul-fire particles circle you |
+| Divine Halo | 1,900 | A rotating halo above your head |
+| Totem Spirit | 2,200 | Totem particles orbit you |
+| Storm Aura | 2,600 | Electric sparks and critical-hit flashes |
+| Dragon Aura | 3,200 | Dragon breath and soul fire |
+| Phoenix Wings | 3,800 | Animated flame wings |
+| Celestial Wings | 4,500 | Bright angelic wings |
+| Abyss Wings | 5,500 | Dark soul-fire wings |
+| Cosmic Wings | 7,500 | Rare portal-and-starlight wings |
+
+Prices can be changed under `cosmetics.<id>.price` in `config.yml`.
+
+## Cross-server ownership safety
+
+MySQL purchases use a conditional database update that checks the current balance and ownership
+before charging and appending a cosmetic. This prevents two backends from purchasing the same
+cosmetic simultaneously and prevents a stale backend save from deleting cosmetics bought on
+another server. Ordinary balance saves deliberately do not overwrite the cosmetics column.
+
+Use the same MySQL database and credentials on every backend. Flatfile mode is intended for a
+single server only.
 
 ## Earning UpCoins
 
 * **Playtime** – `rewards.playtime.amount` every `interval-minutes` while online.
 * **Join streaks** – `rewards.streak.base` + `rewards.streak.per-day` per consecutive day, capped
   at `rewards.streak.max`.
-* **Events** – hand out wins with `/upcoins event <player> [amount]` (default pays
-  `rewards.event.amount` and broadcasts the winner).
-
-## Commands
-
-| Command | Permission | Description |
-|---|---|---|
-| `/upcoins` | `upcoins.balance` | Show your own balance |
-| `/upcoins balance <player>` | `upcoins.balance.others` | Check someone's balance |
-| `/upcoins give <player> <amount>` | `upcoins.give` | Add an exact amount |
-| `/upcoins set <player> <amount>` | `upcoins.set` | Overwrite a balance |
-| `/upcoins take <player> <amount>` | `upcoins.take` | Remove coins |
-| `/upcoins event <player> [amount]` | `upcoins.event` | Pay an event winner |
-| `/upcoins reload` | `upcoins.reload` | Reload config.yml |
-| `/cosmetics [fire-trail\|wings]` | everyone | Buy / toggle cosmetics |
-
-Aliases: `/uc`, `/coins` for `/upcoins`, `/cosmetic` for `/cosmetics`.
-
-## Cosmetics
-
-* **Fire Trail** (`cosmetics.fire-trail.price`, default 100) – flames and smoke follow the player while moving.
-* **Wings** (`cosmetics.wings.price`, default 250) – an arch of end-rod particles behind the shoulders.
-
-Once bought a cosmetic is permanent; `/cosmetics <name>` toggles it on or off.
+* **Events** – `/upcoins event <player> [amount]` (default pays `rewards.event.amount`).
 
 ## Perks
 
-* **More homes in survival** – above `perks.extra-homes.minimum` (default 25) coins the player is
-  granted `foxhomes.maxhomes.10`, i.e. **10 homes in FoxHomes** (raise the number in the config to
-  give more). LuckPerms applies it the moment a balance crosses the threshold, no reload needed.
-* **`[COIN COLLECTER]` tag** – above `perks.tag.minimum` (default 15) coins, players are added to
-  the `coin-collector` LuckPerms group, which gets created automatically with the prefix from
-  `perks.tag.prefix`. **TAB** and **LPC** read prefixes straight from LuckPerms, so the tag shows
-  up in both with no extra setup (make sure both are configured to use LuckPerms as their source).
-* Both fields are updated live whenever a balance changes, and removed again if someone drops
-  below the threshold. Requires LuckPerms on the server.
+* **Extra homes** – grants the configured FoxHomes permission above the balance threshold.
+* **Coin Collector tag** – adds the configured LuckPerms group above its balance threshold.
+* Both require LuckPerms and update when balances change.
 
 ## Storage
 
 ```yaml
 storage:
-  type: mysql        # mysql = shared database (recommended for networks), flatfile = data.yml
+  type: mysql
   mysql:
     host: 127.0.0.1
     port: 3306
@@ -79,5 +102,6 @@ storage:
     password: ""
 ```
 
-The `upcoins_players` table is created automatically. Balances cache in memory and write back on
-every change and on quit, so all servers behind the proxy stay consistent.
+The `upcoins_players` table is created automatically. Existing installations are upgraded
+automatically to a TEXT cosmetics column so the expanded collection is not constrained by the
+old short VARCHAR field.

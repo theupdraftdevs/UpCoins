@@ -33,9 +33,10 @@ public final class CosmeticsCommand implements CommandExecutor, TabCompleter {
             listCosmetics(player);
             return true;
         }
+
         String id = args[0].toLowerCase(Locale.ROOT);
         if (!Cosmetics.IDS.contains(id)) {
-            Msg.send(player, "&cUnknown cosmetic. Pick one: &e/cosmetics " + String.join(", ", Cosmetics.IDS));
+            Msg.send(player, "&cUnknown cosmetic. Use &e/cosmetics &cto see the collection.");
             return true;
         }
         plugin.cosmetics().toggle(player, id);
@@ -45,26 +46,34 @@ public final class CosmeticsCommand implements CommandExecutor, TabCompleter {
     private void listCosmetics(Player player) {
         PlayerData data = plugin.coins().cached(player.getUniqueId());
         if (data == null) {
-            Msg.send(player, "&7Balance still loading, try again in a second.");
+            Msg.send(player, "&7Your balance is still loading. Try again in a moment.");
             return;
         }
-        Msg.send(player, "&fYou have &e" + data.coins + " &fUpCoins. Buy and toggle with /cosmetics <name>:");
+
+        Set<String> active = plugin.cosmetics().activeOf(player.getUniqueId());
+        Msg.send(player, "&8&m--------------------------------");
+        Msg.send(player, "&b&lUPDRAFT COSMETICS");
+        Msg.send(player, "&7Balance: &e" + data.coins + " &7UpCoins");
+        Msg.send(player, "&8Click-free menu: &f/cosmetics <name>");
         for (String id : Cosmetics.IDS) {
-            long price = Math.max(0, plugin.getConfig().getLong("cosmetics." + id + ".price", 0));
-            Set<String> active = plugin.cosmetics().activeOf(player.getUniqueId());
-            String status = data.owns(id) ? (active.contains(id) ? "&aON" : "&7owned") : "&e" + price + " coins";
-            player.sendMessage(Msg.fmt("&8- &e" + id + " &8(&f" + status + "&8)"));
+            long price = Math.max(0L, plugin.getConfig().getLong("cosmetics." + id + ".price", 0L));
+            String name = plugin.cosmetics().title(id);
+            String status = data.owns(id)
+                    ? (active.contains(id) ? "&a&lACTIVE" : "&aOWNED &8(click to toggle)")
+                    : "&e" + price + " coins";
+            Msg.send(player, "&8• &f" + name + " &8[" + status + "&8] &7(" + id + ")");
         }
+        Msg.send(player, "&8&m--------------------------------");
+        Msg.send(player, "&7Purchases are permanent. Toggling owned effects is free.");
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
+            String prefix = args[0].toLowerCase(Locale.ROOT);
             for (String id : Cosmetics.IDS) {
-                if (id.startsWith(args[0].toLowerCase(Locale.ROOT))) {
-                    out.add(id);
-                }
+                if (id.startsWith(prefix)) out.add(id);
             }
         }
         return out;
