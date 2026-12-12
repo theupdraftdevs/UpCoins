@@ -56,7 +56,7 @@ public final class CosmeticsCommand implements CommandExecutor, TabCompleter {
         Msg.send(player, "&7Balance: &e" + data.coins + " &7UpCoins");
         Msg.send(player, "&8Click-free menu: &f/cosmetics <name>");
         for (String id : Cosmetics.IDS) {
-            long price = Math.max(0L, plugin.getConfig().getLong("cosmetics." + id + ".price", 0L));
+            long price = plugin.cosmetics().price(id);
             String name = plugin.cosmetics().title(id);
             String status = data.owns(id)
                     ? (active.contains(id) ? "&a&lACTIVE" : "&aOWNED &8(click to toggle)")

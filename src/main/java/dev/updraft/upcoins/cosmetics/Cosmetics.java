@@ -3,7 +3,6 @@ package dev.updraft.upcoins.cosmetics;
 import dev.updraft.upcoins.Msg;
 import dev.updraft.upcoins.UpCoinsPlugin;
 import dev.updraft.upcoins.model.PlayerData;
-import dev.updraft.upcoins.storage.CosmeticPurchase;
 
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -42,6 +41,29 @@ public final class Cosmetics {
         NAMES.put("emerald-aura", "Emerald Aura");
         NAMES.put("cosmic-wings", "Cosmic Wings");
     }
+
+    private static final Map<String, Long> DEFAULT_PRICES = Map.ofEntries(
+            Map.entry("fire-trail", 100L),
+            Map.entry("wings", 250L),
+            Map.entry("frost-trail", 350L),
+            Map.entry("heart-aura", 450L),
+            Map.entry("fairy-dust", 550L),
+            Map.entry("floating-fire", 700L),
+            Map.entry("music-notes", 750L),
+            Map.entry("cherry-blossom", 850L),
+            Map.entry("emerald-aura", 1000L),
+            Map.entry("portal-trail", 1200L),
+            Map.entry("ender-aura", 1400L),
+            Map.entry("soul-orbit", 1600L),
+            Map.entry("halo", 1900L),
+            Map.entry("totem-aura", 2200L),
+            Map.entry("lightning-aura", 2600L),
+            Map.entry("dragon-aura", 3200L),
+            Map.entry("flame-wings", 3800L),
+            Map.entry("angel-wings", 4500L),
+            Map.entry("demon-wings", 5500L),
+            Map.entry("cosmic-wings", 7500L)
+    );
 
     public static final Set<String> IDS = Set.copyOf(NAMES.keySet());
 
@@ -86,7 +108,7 @@ public final class Cosmetics {
             return;
         }
 
-        long price = Math.max(0L, plugin.getConfig().getLong("cosmetics." + id + ".price", 0L));
+        long price = price(id);
         Msg.send(player, "&7Purchasing &e" + title(id) + "&7...");
         plugin.coins().purchaseCosmetic(player.getUniqueId(), player.getName(), id, price)
                 .whenComplete((result, error) -> plugin.getServer().getScheduler().runTask(plugin, () -> {
@@ -117,6 +139,11 @@ public final class Cosmetics {
 
     public String title(String id) {
         return NAMES.getOrDefault(id, id);
+    }
+
+    public long price(String id) {
+        return Math.max(0L, plugin.getConfig().getLong(
+                "cosmetics." + id + ".price", DEFAULT_PRICES.getOrDefault(id, 0L)));
     }
 
     private void tick() {
