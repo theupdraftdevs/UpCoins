@@ -1,5 +1,7 @@
 # UpCoins
 
+[![Build](https://github.com/theupdraftdevs/UpCoins/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/theupdraftdevs/UpCoins/actions/workflows/build.yml)
+
 Server-wide currency and cosmetic collection for the Updraft network. Players earn **UpCoins** by
 playing, keeping login streaks and winning events, then spend them on permanent visual effects.
 
