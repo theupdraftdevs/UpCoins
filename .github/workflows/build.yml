@@ -1,0 +1,43 @@
+name: Build UpCoins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build UpCoins for Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.21.4"
+            java: "21"
+          - minecraft: "1.21.11"
+            java: "21"
+          - minecraft: "26.3"
+            java: "25"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Build plugin
+        run: mvn --batch-mode --no-transfer-progress -P${{ matrix.minecraft }} clean verify
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: UpCoins-Minecraft-${{ matrix.minecraft }}
+          path: target/UpCoins-*.jar
+          if-no-files-found: error
+          retention-days: 14
