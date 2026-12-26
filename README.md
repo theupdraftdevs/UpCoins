@@ -88,7 +88,6 @@ single server only.
 ## Perks
 
 * **Extra homes** – grants the configured FoxHomes permission above the balance threshold.
-* **Coin Collector tag** – adds the configured LuckPerms group above its balance threshold.
 * Both require LuckPerms and update when balances change.
 
 ## Storage
